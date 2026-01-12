@@ -1,0 +1,29 @@
+
+
+# ------------------------------------------------------------------
+# Husky pre-commit hook
+# 這個腳本會在每次執行 git commit 之前自動運作
+# ------------------------------------------------------------------
+
+echo "[Husky] 開始執行提交前檢查..."
+
+# 1. 執行 lint-staged
+#    這會檢查此 Commit 中有修改過的檔案，執行 ESLint 和 Prettier。
+#    如果有無法自動修復的錯誤，會停止 Commit。
+echo "[Husky] 正在執行 lint-staged (自動修復程式碼風格)..."
+pnpm exec lint-staged
+if [ $? -ne 0 ]; then
+    echo "[Husky] lint-staged 失敗，請修復上述錯誤。"
+    exit 1
+fi
+
+# 2. 自動生成歷史文件 (已停用)
+# if [ "${NUXT_PUBLIC_FEATURE_HISTORY_GENERATION}" = "false" ]; then
+# ...
+# fi
+echo "[Husky] 歷史文件生成已停用"
+
+# 3. TypeScript 全域檢查已移動至 commit-msg hook，
+#    確保在訊息格式正確後才執行耗時檢查。
+
+echo "[Husky] 所有檢查通過！"

@@ -1,0 +1,195 @@
+# 企業級前端開發套件規劃書 (Frontend Development Kit Plan)
+
+## 1. 專案願景 (Vision)
+
+本開發套件旨在為甲方公司提供一個 **「標準化、高安全性、高效能」** 的 Nuxt 3 開發基底。透過統一的架構與預先封裝的核心功能，大幅降低後續專案的啟動成本，並確保程式碼品質的一致性。
+
+---
+
+## 2. 系統架構 (Architecture)
+
+### 核心技術棧
+
+- **核心框架**: [Nuxt 3](https://nuxt.com) (基於 Vue 3 + Vite) - _極致效能與開發體驗_
+- **狀態管理**: [Pinia](https://pinia.vuejs.org) - _模組化狀態管理_
+- **UI 框架**: [Vuetify 3](https://vuetifyjs.com) - _豐富的企業級元件庫_
+- **工具庫**: [VueUse](https://vueuse.org) - _強大的組合式 API 工具集_
+- **測試框架**: [Vitest](https://vitest.dev) + [Playwright](https://playwright.dev)
+
+### 目錄結構規範 (Modular Architecture)
+
+採用 **領域驅動 (Domain-Driven)** 的模組化設計，將業務邏輯封裝於 `modules/` 或 `repositories/`，而非散落在各處。
+
+```bash
+root/
+├── composables/     # 通用邏輯 (useApi, useWatermark)
+├── components/
+│   ├── smart/       # ✨ 封裝的高階元件 (SmartCard)
+│   └── ...
+├── repositories/    # ✨ 統一 API 管理層 (Smart Client)
+│   ├── modules/     # 各業務模組 (policy, auth, order)
+│   └── factory.ts   # 核心工廠模式
+├── plugins/         # 核心外掛 (Security, Vuetify)
+└── pages/           # 路由視圖
+```
+
+---
+
+## 3. 已實作核心功能 (Core Features Implemented)
+
+### 3.1 ⚡ Smart Client (智慧 API 客戶端)
+
+> **解決痛點**: 消除重複的 Axios 實例建立、統一錯誤處理、自動化 Token 管理。
+
+- **統一介面**: 使用 `useClient('/service')` 快速建立分層客戶端。
+- **自動化處理**:
+  - 自動注入 Token
+  - 自動處理 `401 Unauthorized` (登出/刷新)
+  - 自動拆包 (Unwrap Response)
+  - 全域 Loading 條集成
+- **Advanced Options**: `lazy`, `pick`, `watch`, `loadingRef` 等進階參數。
+
+### 3.2 🛡️ Enterprise Security (企業級資安防護)
+
+> **解決痛點**: 防止機密資料外洩、截圖保護。
+
+- **動態浮水印 (Watermark)**: `useWatermark` 可顯示「使用者/時間/IP」浮水印，防止截圖外洩。
+- **防截圖/錄影**: 偵測 PrintScreen 或視窗失焦時自動模糊畫面 (`security.client.ts`)。
+- **閒置保護**: 長時間無操作自動鎖定或登出。
+
+### 3.3 🧩 Smart UI Components (智慧元件)
+
+- **標準化卡片**: 統一風格的容器元件，內建 Loading 狀態與標題樣式。
+
+---
+
+## 4. 建議擴充功能 (Recommended Enhancements)
+
+_以下為「完整開發包」建議補強的項目，讓專案更臻完美：_
+
+### 4.1 🎨 圖像與效能優化 (Nuxt Image)
+
+**建議加入**: `@nuxt/image`
+
+- **功能**: 自動轉換 WebP/AVIF、自動 Resize、Lazy Load。
+- **效益**: 大幅提升 Core Web Vitals 分數，減少頻寬成本。
+
+### 4.2 🔍 搜尋引擎優化 (Nuxt SEO)
+
+**建議加入**: `@nuxtjs/seo` (或 `nuxt-seo-kit`)
+
+- **功能**: 自動生成 `sitemap.xml`、`robots.txt`、Canonical URL、Open Graph 圖片生成。
+- **效益**: 讓甲方專案上線即具備 SEO 競爭力。
+
+### 4.3 🛡️ 資安強化 (Nuxt Security Headers)
+
+**建議加入**: `nuxt-security`
+
+- **功能**: 自動設定嚴格的 Security Headers (HSTS, CSP, X-Frame-Options)。
+- **效益**: 通過滲透測試與資安稽核的必備利器。
+
+### 4.4 👮 程式碼品質守門員 (ESLint + Husky)
+
+**建議加入**: `@nuxt/eslint`, `husky`, `lint-staged`, `commitlint`
+
+- **功能**:
+  - **Pre-commit Hook**: 強制檢查程式碼風格，不合規無法 commit。
+  - **Commit Message 規範**: 確保 Git Log 清晰可讀 (如 `feat: add new module`)。
+- **效益**: 團隊協作時，確保所有人的 Code Style 100% 一致。
+
+### 4.5 🛠️ 開發者體驗 DX (Nuxt DevTools)
+
+**建議啟用**: `devtools: { enabled: true }`
+
+- **功能**: 視覺化查看路由、狀態 (Pinia)、API 請求、效能瓶頸。
+- **效益**: 加速 Debug 效率 50% 以上。
+
+---
+
+## 5. Nuxt 3 殺手級特性 (Killer Features - 說服甲方的關鍵)
+
+_為什麼非用 Nuxt 3 不可？這裡有幾個讓甲方工程師無法拒絕的理由：_
+
+### 5.1 🚀 伺服器引擎 (Nitro Engine)
+
+- **Server API 內建**: 不用另外架 Express/NestJS，直接在 `server/api` 寫後端邏輯。
+- **Middlewares**: 支援 `server/middleware`，可做全域 Log、權限檢查。
+- **Storage Layer**: 內建 KV Storage (`useStorage`)，支援 Redis/FS/Memory，快取 API 結果超方便。
+- **Edge Ready**: 部署到 Vercel Edge, Cloudflare Workers 毫無壓力，全球加速。
+
+### 5.2 ⚡ 混合渲染 (Hybrid Rendering)
+
+> **這點最強！** 可以針對不同頁面設定不同的渲染策略 (`routeRules`)。
+
+- **首頁 (`prerender`)**: 建置時生成靜態 HTML，極速載入。
+- **新聞列表 (`isr`)**: 增量靜態生成 (Incremental Static Regeneration)，例如每 60 秒更新一次。
+- **會員中心 (`ssr: false`)**: 純客戶端渲染 (SPA 模式)，減輕伺服器負擔。
+- **API (`swr`)**: Stale-While-Revalidate，快取優先，背景更新。
+
+### 5.3 🏝️ 高階效能優化
+
+- **Component Islands (`.island.vue`)**:
+  - 獨立的 Server Component，**完全不傳送 JS 到客戶端** (Zero JS)。
+  - 適合：廣告 Banner、複雜的 Footer、純靜態的側邊欄。
+- **Build Cache**: 智慧快取建置結果，CI/CD 速度提升 50%。
+- **Lazy Hydration**: 只在元件進入視窗 (Viewport) 時才執行 JS，首屏 TTI 分數爆表。
+
+### 5.4 🧱 微前端架構 (Nuxt Layers)
+
+- **`extends`**: 支援繼承另一個 Nuxt 專案 (GitHub 或 Local)。
+- **應用場景**: 可以做一個 **「Base Project」** 包含所有 UI 庫、Smart Client、資安設定。
+- **好處**: 甲方未來開新專案，只要 `extends: ['github:my-org/base-template']`，**瞬間完成 90% 基礎建設**，維護基底就能更新所有專案。
+
+---
+
+## 6. Nuxt 3 實用方法速查 (Cheatsheet)
+
+_別忘了這些 Nuxt 3 內建的神兵利器，開發包中應包含這些範例：_
+
+### 資料獲取 (Data Fetching)
+
+- **`useFetch`**: 最常用的資料獲取，支援 SSR。
+- **`useLazyFetch`**: 不阻塞路由導航的獲取方式 (配合 `pending` 狀態)。
+- **`refreshNuxtData`**: 全域或針對特定 key 重新刷資料。
+- **`useAsyncData`**: 更底層的 Data Fetching，可自定義 key 防重複請求。
+
+### 伺服器端工具 (Server / Nitro)
+
+- **`useStorage`**: 伺服器端 KV 儲存 (快取好幫手)。
+- **`useRuntimeConfig`**: 安全地讀取環境變數 (Server 端的 API Key 不會外洩)。
+- **`sendRedirect`**: Server 端重定向。
+- **`setResponseStatus`**: 設定 HTTP 狀態碼。
+
+### 狀態與跨組件 (State & Components)
+
+- **`useState`**: 簡單的 SSR 友善全域狀態 (比 Pinia 輕量)。
+- **`useCookie`**: 讀寫 Cookie (支援 SSR，自動序列化)。
+- **`<ClientOnly>`**: 包裹只在瀏覽器端渲染的元件 (如圖表、地圖)。
+- **`<Teleport>`**: 將 Modal/Dialog 傳送到 Body 層級，避免 z-index 問題。
+
+### SEO 與 Meta
+
+- **`useHead`**: 動態設定 title, meta tags。
+- **`useSeoMeta`**: 更語意化的設定方式 (`title`, `description`, `ogImage`)。
+
+### 路由與導航
+
+- **`navigateTo`**: 程式化跳轉 (支援 await，確保轉場平滑)。
+- **`definePageMeta`**: 設定頁面 middleware、layout、別名。
+- **`useRoute` / `useRouter`**: 獲取路由參數與控制導航。
+
+### 工具類
+
+- **`useError` / `createError` / `clearError`**: 統一錯誤處理流程。
+- **`useAppConfig`**: 讀取執行時設定 (Reactive, Public)。
+- **`onNuxtReady`**: 當 Nuxt 完成掛載時觸發 (適合初始化 analytics)。
+
+---
+
+## 7. 交付物清單 (Deliverables)
+
+1.  **Source Code**: 完整 Git Repository (包含 `.git` 歷史)。
+2.  **README.md**: 專案啟動、環境建置說明。
+3.  **API_GUIDE.md**: Smart Client 使用手冊 (已完成)。
+4.  **UI_GUIDE.md**: 元件使用手冊 (建議新增)。
+5.  **Storybook**: 視覺化元件庫文件 (已設定 script)。

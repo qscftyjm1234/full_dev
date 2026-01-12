@@ -1,0 +1,21 @@
+{
+  "name": "full_dev",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "doc": "doc",
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@prisma/client": "^5.10.2",
+    "@vercel/postgres": "^0.10.0",
+    "prisma": "^5.10.2"
+  }
+}
